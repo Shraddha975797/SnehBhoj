@@ -1,36 +1,36 @@
 import { useCallback, useState } from 'react';
 import { hasErrors } from '../utils/validators';
 
-// Shared form logic: controlled values, validation, async submit and server error display.
-//   validate(values)  -> { field: message }
-//   toPayload(values) -> object sent to onSubmit (strings converted to numbers etc.)
-//   onSubmit(payload) -> async; throw an Error to show its message in the form
-export default function useFormState({ initialValues, validate, toPayload, onSubmit, resetOnSuccess = false }) {
+// Shared form logic: controlled values, validation, async submit and server errors.
+//   validate(values)  -> { field: translationKey }
+//   toPayload(values) -> object passed to onSubmit
+//   onSubmit(payload) -> async; a thrown error is shown by the form
+export default function useFormState({ initialValues, validate, toPayload = (v) => v, onSubmit, resetOnSuccess = false }) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState(null);
 
-  const handleChange = useCallback((event) => {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
-    setErrors((current) => (current[name] ? { ...current, [name]: undefined } : current));
+  const setFields = useCallback((patch) => {
+    setValues((current) => ({ ...current, ...patch }));
+    setErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !(key in patch))));
   }, []);
 
-  const reset = useCallback(() => {
-    setValues(initialValues);
-    setErrors({});
-    setSubmitError('');
-  }, [initialValues]);
+  const handleChange = useCallback(
+    (event) => {
+      const { name, value, type, checked } = event.target;
+      setFields({ [name]: type === 'checkbox' ? checked : value });
+    },
+    [setFields],
+  );
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const found = validate(values);
     setErrors(found);
     if (hasErrors(found)) return;
-
     setSaving(true);
-    setSubmitError('');
+    setSubmitError(null);
     try {
       await onSubmit(toPayload(values));
       if (resetOnSuccess) {
@@ -38,11 +38,11 @@ export default function useFormState({ initialValues, validate, toPayload, onSub
         setErrors({});
       }
     } catch (error) {
-      setSubmitError(error.message || 'Something went wrong. Please try again.');
+      setSubmitError(error);
     } finally {
       setSaving(false);
     }
   };
 
-  return { values, errors, saving, submitError, handleChange, handleSubmit, reset };
+  return { values, errors, saving, submitError, handleChange, handleSubmit, setFields };
 }

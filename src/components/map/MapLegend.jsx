@@ -1,62 +1,51 @@
-const NODE_ITEMS = [
-  { type: 'home', label: 'Home' },
-  { type: 'station', label: 'Railway station' },
-  { type: 'office', label: 'Office' },
-];
+import { useTranslation } from 'react-i18next';
+import { collectorColor } from '../../utils/collectors';
 
-const EDGE_ITEMS = [
-  { cls: 'map-edge--walk', label: 'Walk' },
-  { cls: 'map-edge--cycle', label: 'Cycle' },
-  { cls: 'map-edge--train', label: 'Train' },
-  { cls: 'map-edge--blocked', label: 'Blocked' },
+const PLACES = [
+  { type: 'home', letter: 'H', key: 'status.HOME' },
+  { type: 'station', letter: 'S', key: 'map.station' },
+  { type: 'office', letter: 'O', key: 'status.OFFICE' },
 ];
+const LINES = ['TRAIN', 'CYCLE', 'WALK', 'BLOCKED'];
 
-export default function MapLegend({ showRoute = false }) {
+// Without `routes`: network legend. With `routes`: one colour per collector.
+export default function MapLegend({ routes, lines = true }) {
+  const { t } = useTranslation();
   return (
-    <div className="map-legend" aria-label="Map legend">
-      <div className="map-legend__group">
-        {NODE_ITEMS.map((item) => (
-          <span key={item.type} className="map-legend__item">
-            <svg width="22" height="22" viewBox="-14 -14 28 28" aria-hidden="true">
-              <g className={`map-node map-node--${item.type}`}>
-                {item.type === 'station' ? (
-                  <rect x="-9" y="-9" width="18" height="18" rx="3" />
-                ) : item.type === 'office' ? (
-                  <polygon points="0,-12 12,0 0,12 -12,0" />
-                ) : (
-                  <circle r="9" />
-                )}
-              </g>
-            </svg>
-            {item.label}
-          </span>
+    <div className="legend" aria-label={t('map.legend')}>
+      <ul>
+        {PLACES.map((place) => (
+          <li key={place.type}>
+            <span className={`pin pin--${place.type} pin--legend`} aria-hidden="true">
+              <span className="pin__shape" />
+              <span className="pin__letter">{place.letter}</span>
+            </span>
+            {t(place.key)}
+          </li>
         ))}
-      </div>
-      <div className="map-legend__group">
-        {EDGE_ITEMS.map((item) => (
-          <span key={item.cls} className="map-legend__item">
-            <svg width="38" height="12" viewBox="0 0 38 12" aria-hidden="true">
-              <g className={`map-edge ${item.cls}`}>
-                <line x1="2" y1="6" x2="36" y2="6" />
-              </g>
-            </svg>
-            {item.label}
-          </span>
-        ))}
-        {showRoute && (
-          <span className="map-legend__item">
-            <svg width="38" height="12" viewBox="0 0 38 12" aria-hidden="true">
-              <line className="map-route" x1="2" y1="6" x2="36" y2="6" />
-            </svg>
-            Selected route
-          </span>
-        )}
-      </div>
-      {showRoute && (
-        <p className="map-legend__note">
-          <strong>S</strong> = start. Numbers show pickup and drop-off stops in order. Illustrative diagram, not a real map.
-        </p>
+      </ul>
+      {routes ? (
+        <ul>
+          {routes.map((route) => (
+            <li key={route.collector_id}>
+              <span className="legend__line" style={{ borderTopColor: collectorColor(route.collector_id) }} aria-hidden="true" />
+              {route.collector_name}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        lines && (
+          <ul>
+            {LINES.map((line) => (
+              <li key={line}>
+                <span className={`legend__line legend__line--${line.toLowerCase()}`} aria-hidden="true" />
+                {t(`status.${line}`)}
+              </li>
+            ))}
+          </ul>
+        )
       )}
+      {(routes || lines) && <p>{t('map.straight')}</p>}
     </div>
   );
 }

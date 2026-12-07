@@ -1,15 +1,14 @@
-// One place that decides each collector's colour, so the table, route card,
-// selector button and map line always match. Red and orange are left out on purpose:
-// they already mean "blocked" and "warning".
+// One place that decides each collector's colour, so the table, route list,
+// selector and map line always match. Chosen to stay distinct on map tiles.
 const COLLECTOR_COLORS = [
-  '#2e6be6', // blue
-  '#b83280', // magenta
-  '#6d45c4', // violet
-  '#0369a1', // ocean blue
-  '#8a6244', // clay brown
-  '#86307a', // plum
-  '#3b429f', // indigo
-  '#4a5d70', // slate
+  '#a8432a', // brick
+  '#1d5c85', // ink blue
+  '#7b3b73', // plum
+  '#8a6210', // ochre
+  '#2c6a4c', // leaf
+  '#524296', // violet
+  '#93304a', // wine
+  '#47535e', // slate
 ];
 
 export function collectorColor(id) {

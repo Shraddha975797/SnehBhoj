@@ -1,34 +1,15 @@
-// One place that decides the label and colour of every status / type / mode badge.
-const BADGES = {
-  // tiffin status
-  PENDING: { label: 'Pending', tone: 'orange' },
-  ASSIGNED: { label: 'Assigned', tone: 'navy' },
-  DELIVERED: { label: 'Delivered', tone: 'teal' },
-  // collector availability
-  AVAILABLE: { label: 'Available', tone: 'teal' },
-  ON_ROUTE: { label: 'On route', tone: 'navy' },
-  // deadlines
-  ON_TIME: { label: 'On time', tone: 'teal' },
-  LATE: { label: 'Late', tone: 'red' },
-  // connections
-  BLOCKED: { label: 'Blocked', tone: 'red' },
-  OPEN: { label: 'Open', tone: 'teal' },
-  // location types
-  HOME: { label: 'Home', tone: 'teal' },
-  STATION: { label: 'Station', tone: 'navy' },
-  OFFICE: { label: 'Office', tone: 'plum' },
-  // travel modes
-  WALK: { label: 'Walk', tone: 'grey' },
-  CYCLE: { label: 'Cycle', tone: 'teal' },
-  TRAIN: { label: 'Train', tone: 'navy' },
-  // route stop actions
-  START: { label: 'Start', tone: 'grey' },
-  PICKUP: { label: 'Pickup', tone: 'teal' },
-  DROP: { label: 'Drop-off', tone: 'plum' },
-  VIA: { label: 'Pass through', tone: 'grey' },
+import { useTranslation } from 'react-i18next';
+
+const TONES = {
+  PENDING_APPROVAL: 'orange', APPROVED: 'teal', ASSIGNED: 'navy', ROUTE_PLANNED: 'navy', PICKED_UP: 'plum',
+  OUT_FOR_DELIVERY: 'plum', DELIVERED: 'teal', REJECTED: 'red', CANCELLED: 'grey', PENDING_PICKUP: 'orange',
+  PENDING: 'orange', SUSPENDED: 'red', ACTIVE: 'teal', AVAILABLE: 'teal', UNAVAILABLE: 'grey',
+  HOME: 'teal', STATION: 'navy', OFFICE: 'plum', WALK: 'grey', CYCLE: 'teal', TRAIN: 'navy',
+  BLOCKED: 'red', OPEN: 'teal', ON_TIME: 'teal', LATE: 'red', START: 'grey', PICKUP: 'teal', DROP: 'plum',
+  VIA: 'grey', UNVERIFIED: 'orange', VERIFIED: 'teal',
 };
 
-export default function StatusBadge({ status, label }) {
-  const badge = BADGES[status] ?? { label: status, tone: 'grey' };
-  return <span className={`badge badge--${badge.tone}`}>{label ?? badge.label}</span>;
+export default function StatusBadge({ status, count }) {
+  const { t } = useTranslation();
+  return <span className={`badge badge--${TONES[status] ?? 'grey'}`}>{t(`status.${status}`, { count, defaultValue: status })}</span>;
 }

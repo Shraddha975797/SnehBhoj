@@ -1,7 +1,8 @@
-# Tiffin Trail – Deploying the Frontend
+# Snehbhoj – Deploying the Frontend
 
-For hosting on **Vercel** or **Render**. This covers the frontend only. The API contract is in
-[BACKEND_INTEGRATION.md](BACKEND_INTEGRATION.md). Hosting dashboards change over time, so button and field names
+The project hosts the **frontend on Vercel**, the **backend on Render** and the data in **Supabase**. Steps for hosting
+the frontend on Render instead are kept below as an alternative. This covers the frontend. **For the backend and
+Supabase, follow [backend/README.md](backend/README.md).** Hosting dashboards change over time, so button and field names
 may differ slightly.
 
 ## Before you start
@@ -49,24 +50,18 @@ Page refresh is handled by [vercel.json](vercel.json), which is already in the p
    | --- | --- | --- |
    | `/*` | `/index.html` | **Rewrite** |
 
-## Backend checklist
+## Backend
 
-- **CORS:** allow the exact address of the deployed frontend, for example `https://your-site.vercel.app`
-  (no trailing slash). Keep `http://localhost:5173` for local development. Vercel preview deployments use different
-  addresses, so test with the production address unless the backend allows previews too.
-- **HTTPS:** the API must use `https://`.
-- **Database (Supabase):** Supabase hosts the data, so the backend host does not need a persistent disk.
-  - Add the Supabase URL and secret (service role) key as environment variables **on the backend host only**.
-    Never put the secret key in the frontend, in a `VITE_` variable or in GitHub.
-  - Turn on Row Level Security for every table.
-  - An inactive free project may be paused, so check it before a demo.
-- **Slow first request:** some free plans put an idle server to sleep. Open the site a few minutes before a demo.
-- **No login:** the proposed API has no authentication. If it is public, anyone who finds it can change or delete data.
-  Do not store real personal details.
+Follow [backend/README.md](backend/README.md): Supabase setup (redirect URLs and email sending), migrations, the
+first admin, and the Render service. The API must use `https://`, and its `FRONTEND_URL` must be this site's exact
+address. Vercel preview deployments have different addresses and are refused unless added.
+
+The map uses public OpenStreetMap tiles, which need visible attribution (included) and are meant for light use.
 
 ## After deploying
 
-1. Open the site, then open `/tiffin-orders` directly and refresh. It should load, not show "404".
-2. In the browser's developer tools (Network tab), check that requests go to your backend address and succeed.
-3. Add a location, then open the site on another device. The location should appear there too.
-4. Add an order and a collector, click **Optimise Routes**, and check Route Results and Run History.
+1. Open `/login` directly and refresh. It should load, not show "404".
+2. With the real API, check that no demo banner appears and that requests reach your backend.
+3. Register a customer and a collector, and confirm the verification emails arrive.
+4. Run the workflow: order → admin approval → allocation → optimisation → collector updates → customer sees them.
+5. Check both languages on a phone.

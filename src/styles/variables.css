@@ -1,118 +1,72 @@
+/* ============================================================
+   Snehbhoj design tokens.
+   Cream paper, forest green, terracotta, charcoal ink.
+   ============================================================ */
 :root {
   color-scheme: light;
 
-  /* tokens whose value changes between light and dark */
-  --heading: #1e1b4b;
-  --heading-soft: #3730a3;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --train: #312e81;
-  --on-train: #ffffff;
-  --red-text: #c9302c;
-  --office-text: #86198f;
-  --sidebar-bg: #1e1b4b;
-  --toast-bg: #1e1b4b;
-  --topbar-bg: rgba(246, 245, 255, 0.92);
-  --map-bg: #fbfbff;
-  --row-line: #eeecfa;
-  --row-hover: #faf9ff;
-  --grey-bg: #efeef7;
-  --grey-text: #5c5a7a;
-  --warning-surface: #fffaef;
-  --error-surface: #fff8f8;
-  --info-line: #d3cffa;
-  --success-line: #bcdcf3;
-  --warning-line: #f5d595;
-  --error-line: #f3c1c1;
-  --skeleton: #e9e7f7;
-  --skeleton-shine: #f6f5fd;
-
-  /* "Royal Indigo" palette */
-  --hero-end: #4f46e5;
-  --bg: #f6f5ff;
+  --paper: #f7f4ec;
+  --paper-deep: #e9e3d7;
   --surface: #ffffff;
-  --brand: #1e1b4b;
-  --brand-700: #312e81;
-  --brand-50: #eeecff;
-  --success: #0b74b8;
-  --success-700: #075d96;
-  --success-50: #e4f2fc;
-  --orange: #ff6b5e;
-  --orange-700: #9a5800;
-  --orange-50: #fff3dc;
-  --red: #c9302c;
-  --red-50: #fdeaea;
-  --office: #a83cb4;
-  --office-50: #f8e9fa;
-  --route: #4f46e5;
+  --ink: #292d29;
+  --ink-soft: #59614f;
+  --rule: #ddd6c6;
+  --rule-strong: #bfb7a2;
 
-  /* text + lines */
-  --text: #25233f;
-  --muted: #6f6d8f;
-  --border: #e5e3f5;
-  --border-strong: #d2cfec;
+  --forest: #244b3c;
+  --forest-hover: #1b3a2e;
+  --forest-ink: #244b3c; /* forest used as text */
+  --forest-tint: #e6ebe1;
+  --terracotta: #9d5435;
+  --terracotta-tint: #f5e4dc;
+  --orange: #c77956;
+  --orange-ink: #8a4f2c;
+  --orange-tint: #f6e6dc;
+  --red: #a62b22;
+  --red-tint: #f5e0dc;
 
-  /* shape */
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgba(49, 46, 129, 0.07);
-  --shadow: 0 2px 12px rgba(49, 46, 129, 0.09);
-  --shadow-lg: 0 12px 40px rgba(30, 27, 75, 0.22);
+  --on-forest: #f7f4ec;
+  --band: #244b3c;
 
-  /* layout */
-  --sidebar-w: 248px;
-  --topbar-h: 56px;
+  --olive: #75866a;
+  --accent: #c77956;
 
-  /* Plus Jakarta Sans is loaded in index.html; the rest are offline fallbacks. */
-  --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Newsreader', 'Noto Serif Devanagari', Georgia, serif;
+  --sans: 'Public Sans', 'Noto Sans Devanagari', 'Segoe UI', system-ui, Arial, sans-serif;
+
+  --radius: 3px;
+  --shadow: 0 1px 2px rgba(35, 34, 30, 0.08);
+  --shadow-lifted: 0 16px 40px rgba(35, 34, 30, 0.18);
+  --gutter: clamp(18px, 4vw, 44px);
+  --measure: 1200px;
 }
 
-/* Dark mode: only colours change. Set by hooks/useTheme.js. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0f0e1f;
-  --surface: #19172f;
-  --text: #e4e3f5;
-  --muted: #a3a1c4;
-  --border: #2c2950;
-  --border-strong: #403c6e;
+  --paper: #171a16;
+  --paper-deep: #121410;
+  --surface: #1f231e;
+  --ink: #e9e3d3;
+  --ink-soft: #aaa493;
+  --rule: #363c32;
+  --rule-strong: #515949;
 
-  --brand-50: #29265a;
-  --success-50: #102c45;
-  --success-700: #6cc4f5;
-  --orange-50: #3a2a10;
-  --orange-700: #fbbf4d;
-  --red-50: #3d1c24;
-  --office-50: #38183f;
+  --forest: #3f7259;
+  --forest-hover: #4b8569;
+  --forest-ink: #9cc9ae;
+  --forest-tint: #24342a;
+  --terracotta: #dd8a68;
+  --terracotta-tint: #3b2820;
+  --orange: #e39a47;
+  --orange-ink: #eab374;
+  --orange-tint: #392b18;
+  --red: #e5877c;
+  --red-tint: #3c2320;
 
-  --heading: #f0efff;
-  --heading-soft: #c7c4f7;
-  --primary: #5b52e8;
-  --primary-hover: #6d65f0;
-  --train: #b4b0ff;
-  --on-train: #19172f;
-  --red-text: #ff8f8a;
-  --office-text: #e9a8f2;
-  --sidebar-bg: #0a0918;
-  --toast-bg: #35317a;
-  --topbar-bg: rgba(15, 14, 31, 0.9);
-  --map-bg: #131228;
-  --row-line: #26234a;
-  --row-hover: #211e40;
-  --grey-bg: #2b2850;
-  --grey-text: #bbb9d8;
-  --warning-surface: #231d1c;
-  --error-surface: #251724;
-  --info-line: #413c86;
-  --success-line: #22537a;
-  --warning-line: #66480f;
-  --error-line: #6b2c35;
-  --skeleton: #221f42;
-  --skeleton-shine: #302c5a;
+  --on-forest: #f4efe2;
+  --band: #1b3329;
 
-  --route: #8f88ff;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 14px 44px rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lifted: 0 16px 40px rgba(0, 0, 0, 0.55);
 }

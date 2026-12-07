@@ -1,90 +1,84 @@
-# Tiffin Trail
+# Snehbhoj
 
 **Dabbawala Route Optimizer** — *Smarter Routes. Faster Deliveries.*
 
-The frontend for an MCA Data Structures and Algorithms group project. It lets a user build a small
-delivery network (homes, railway stations, offices), enter tiffin orders and collectors, request route
-optimisation, and compare a naive plan with an optimised one.
+An MCA Data Structures and Algorithms group project: tiffin ordering, approval, collector allocation, route
+planning and delivery updates, in **English and Hindi**, for three roles (customer, admin, collector).
 
-> **Scope:** this repository is the **frontend only** (React + Vite). The Express backend, the Supabase database and the
-> core DSA work (graph, min-heap, Dijkstra, grouping, nearest-neighbour, 2-opt) are done by other team members.
-> Until the backend exists the app runs on built-in **mock services**.
+| Part | Where | Hosted on |
+| --- | --- | --- |
+| Frontend (React + Vite) | this folder | Vercel |
+| Backend (Express, Supabase, hand-written DSA) | [backend/](backend/README.md) | Render |
 
-## Run it
+See [BACKEND_INTEGRATION.md](BACKEND_INTEGRATION.md) for how they connect.
 
-Requires Node.js 18+.
+## Demo mode
+
+Without a backend the frontend runs in **demo mode** (a banner says so). Open the login page and choose a
+demo account for any role. Data stays in your browser. Demo mode sends no email, keeps registered accounts
+unverified, stores no passwords and cannot calculate routes.
+
+A full walk-through: as **admin**, add a station and an office on *Network map* and set the demo collector's
+starting location under *Collectors → Approved*. As **customer**, save a home, then place an order. As **admin**,
+approve it and allocate the collector. As **collector**, update its status. As **customer**, see the progress.
+
+## Run the frontend
+
+Requires Node.js 18+ (the backend needs 22+).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the URL Vite prints (normally http://localhost:5173), then start by adding locations in **Map Setup**.
-
-Other scripts: `npm run build` (production build into `dist/`) and `npm run preview`.
-
-## Mock mode and the real API
+Open the URL Vite prints (normally http://localhost:5173). Other scripts: `npm run build` and `npm run preview`.
 
 | Setting | Meaning |
 | --- | --- |
-| `VITE_USE_MOCK=true` (default) | No backend needed to add and edit data, which is kept in `localStorage`. The app starts empty. |
-| `VITE_USE_MOCK=false` | Calls the Express API at `VITE_API_BASE_URL` (default `http://localhost:5000/api`). |
+| `VITE_USE_MOCK=true` (default) | Demo mode, no server |
+| `VITE_USE_MOCK=false` | Calls the API at `VITE_API_BASE_URL` (default `http://localhost:5000/api`) |
 
 Copy `.env.example` to `.env` to change these, then restart `npm run dev`.
-The full request/response contract for the backend team is in **[BACKEND_INTEGRATION.md](BACKEND_INTEGRATION.md)**.
+Deployment steps are in [DEPLOYMENT.md](DEPLOYMENT.md) and [backend/README.md](backend/README.md).
 
-**Important:** the app has no sample data. In mock mode, *Optimise Routes* cannot calculate routes, so Route Results and
-Run History stay empty until the real backend is connected.
+## Areas and addresses
 
-## Deploying
-
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for Vercel and Render steps.
-
-## Pages
-
-| Page | What it does |
+| Area | Addresses |
 | --- | --- |
-| Dashboard | Overview cards, network overview, last optimisation, "how it works" |
-| Map Setup | Add / edit / delete locations and connections, block or unblock a road, interactive SVG network map |
-| Tiffin Orders | Add / edit / delete orders with validation, filter by status |
-| Collectors | Add / edit / delete collectors with capacity and start location |
-| Route Results | Optimise button, summary, naive vs optimised bars, collector route cards, route map, deadline warnings |
-| Run History | Earlier runs, view details, open a run in Route Results |
+| Public | `/`, `/about`, `/how-it-works`, `/features`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` |
+| Customer | `/customer` + `orders`, `orders/new`, `orders/:id`, `locations`, `history`, `profile` |
+| Admin | `/admin` + `orders`, `collectors`, `users`, `network`, `routes`, `deliveries`, `reports` |
+| Collector | `/collector` + `assignments`, `route`, `history`, `profile` |
 
-## Project structure
+## Languages
+
+All interface text is in `src/locales/en/translation.json` and `src/locales/hi/translation.json`. Add every new
+string to both and use `t('...')` in components. Names and data people type are not translated.
+
+## Photographs
+
+Copy files into `public/assets/images/` using the names in
+[public/assets/images/README.md](public/assets/images/README.md). Shapes and descriptions are in
+`src/config/images.js`.
+
+## Maps
+
+Leaflet, React Leaflet and OpenStreetMap tiles with attribution (meant for light use). Users pick places on the map.
+Route lines are straight, follow the backend's stop order, and do not follow roads or tracks. Travel times come from
+the connections the admin enters, not from distance on the map.
+
+## Structure
 
 ```
 src/
-  components/
-    layout/      Sidebar, Header, PageLayout, Logo
-    common/      Button, Modal, ConfirmDialog, FormField, StatusBadge, EmptyState,
-                 LoadingState, StatCard, Banner, Icon
-    map/         NetworkMap (SVG), RouteMap, MapLegend
-    locations/   LocationForm/Table, ConnectionForm/Table
-    tiffins/     TiffinForm, TiffinTable
-    collectors/  CollectorForm, CollectorTable
-    results/     ComparisonCard, CollectorRouteCard, DeadlineWarnings
-  pages/         Dashboard, MapSetup, TiffinOrders, Collectors, RouteResults, RunHistory
-  services/      api.js (config + fetch helper), one service per area, mockDb.js (mock backend)
-  context/       AppDataContext (shared lists), ToastContext (messages)
-  hooks/         useFormState, useLocationLookup
-  utils/         constants, format helpers, validators
-  styles/        variables.css, global.css, illustrations.css
+  components/  common, forms, layout, locations, map, orders, results
+  pages/       public, auth, customer, admin, collector, shared
+  routes/      AppRoutes, ProtectedRoute
+  services/    api (real endpoints), mock (demo mode only)
+  contexts/    Auth, Toast
+  hooks/       useResource, useFormState, useTheme
+  locales/     en, hi
+  config/      images.js
+  styles/      variables, global, site, map, roles
+backend/       the API (see backend/README.md)
 ```
-
-How the pieces fit:
-
-- **Pages** call **services**; they never use `fetch` or mock data directly.
-- **Services** choose mock or real API with one `USE_MOCK` check per call.
-- **`mockDb.js`** is the only place that pretends to be a backend (CRUD + basic validation). It contains no routing algorithm.
-- The map is plain SVG drawn by React: no map library or external map service.
-
-## Light and dark mode
-
-Use the sun / moon button in the top bar. Until you pick one, the app follows your system setting; your choice is then
-remembered in the browser. Theme colours are tokens in `src/styles/variables.css`, so use a token (not a hex value) for
-backgrounds, text and borders in new styles.
-
-## Tech
-
-React 18, Vite, React Router, plain CSS, SVG, Fetch API. No UI framework and no map library.

@@ -1,6 +1,7 @@
 import Icon from './Icon';
 
 // variant: primary | secondary | danger | ghost     size: md | sm
+// `icon` is drawn only on icon-only buttons (no children); text buttons stay plain.
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -19,7 +20,8 @@ export default function Button({
       disabled={disabled || loading}
       {...rest}
     >
-      {loading ? <span className="spinner" aria-hidden="true" /> : icon ? <Icon name={icon} size={size === 'sm' ? 15 : 17} /> : null}
+      {loading && <span className="spinner" aria-hidden="true" />}
+      {!loading && icon && !children && <Icon name={icon} size={size === 'sm' ? 15 : 17} />}
       {children}
     </button>
   );
