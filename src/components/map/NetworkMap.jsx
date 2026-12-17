@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import LeafletMap from './LeafletMap';
 import { placeIcon } from './markers';
 import { PickHandler, PickedMarker } from './picking';
+import { useRoadPaths } from './roads';
 import { hasPosition } from '../../utils/constants';
 
-// Places (and connections) on a real map. Display only: no routing.
+// Places (and connections) on a real map. Road shapes are for display only.
 const EDGE_STYLE = {
   TRAIN: { color: '#2b2a26', weight: 4 },
   CYCLE: { color: '#244b3c', weight: 3, dashArray: '9 7' },
@@ -30,6 +31,8 @@ export default function NetworkMap({ locations, edges = [], selectedId = null, o
   const placed = useMemo(() => locations.filter(hasPosition), [locations]);
   const byId = useMemo(() => new Map(placed.map((l) => [l.id, l])), [placed]);
   const points = useMemo(() => placed.map((l) => [l.lat, l.lng]), [placed]);
+  const drawn = edges.filter((e) => byId.has(e.from_id) && byId.has(e.to_id));
+  const paths = useRoadPaths(drawn.map((e) => ({ from: byId.get(e.from_id), to: byId.get(e.to_id), mode: e.mode })));
   // while places are being added, keep the view still after the first fit
   const [initialPoints] = useState(points);
 
@@ -38,15 +41,14 @@ export default function NetworkMap({ locations, edges = [], selectedId = null, o
       {onPick && <PickHandler onPick={onPick} />}
       <ShowSelected selected={byId.get(selectedId)} markers={markers} />
 
-      {edges.map((edge) => {
+      {drawn.map((edge, index) => {
         const a = byId.get(edge.from_id);
         const b = byId.get(edge.to_id);
-        if (!a || !b) return null;
         const label = `${edge.time_min} ${t('common.min')} · ${t(`status.${edge.mode}`)}${edge.blocked ? ` · ${t('status.BLOCKED')}` : ''}`;
         return (
           <Polyline
             key={`${edge.id}-${edge.mode}-${edge.blocked}`}
-            positions={[[a.lat, a.lng], [b.lat, b.lng]]}
+            positions={paths[index]}
             pathOptions={{ ...(EDGE_STYLE[edge.blocked ? 'BLOCKED' : edge.mode] ?? EDGE_STYLE.WALK), opacity: 0.9 }}
             bubblingMouseEvents={false}
           >

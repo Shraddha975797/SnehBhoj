@@ -64,8 +64,10 @@ Copy files into `public/assets/images/` using the names in
 ## Maps
 
 Leaflet, React Leaflet and OpenStreetMap tiles with attribution (meant for light use). Users pick places on the map.
-Route lines are straight, follow the backend's stop order, and do not follow roads or tracks. Travel times come from
-the connections the admin enters, not from distance on the map.
+Route lines follow the backend's stop order. Walking and cycling legs are drawn along roads using the free OSRM
+servers run by FOSSGIS (light use only; the leg's coordinates are sent there). Train legs, and any leg the server cannot
+answer, are straight lines. This is display only: travel times come from the connections the admin enters, not from
+distance on the map.
 
 ## Structure
 

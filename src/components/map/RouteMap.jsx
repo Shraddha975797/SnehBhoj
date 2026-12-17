@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import LeafletMap from './LeafletMap';
 import MapLegend from './MapLegend';
 import { placeIcon, stopIcon } from './markers';
+import { useRoadPaths } from './roads';
 import { collectorColor } from '../../utils/collectors';
 import { hasPosition } from '../../utils/constants';
 import { formatMinutes, orderLabel } from '../../utils/format';
@@ -12,6 +13,47 @@ import { formatMinutes, orderLabel } from '../../utils/format';
 function pathOf(route, byId) {
   const ids = route.path_location_ids?.length ? route.path_location_ids : route.stops.map((s) => s.location_id);
   return ids.map((id) => byId.get(id)).filter(Boolean).map((l) => [l.lat, l.lng]);
+}
+
+// One leg per pair of consecutive places, with the mode of the connection between them.
+function legsOf(route, byId, edges) {
+  const ids = (route.path_location_ids?.length ? route.path_location_ids : route.stops.map((s) => s.location_id)).filter((id) => byId.has(id));
+  return ids.slice(1).flatMap((id, i) => {
+    const previous = ids[i];
+    if (previous === id) return [];
+    const joins = edges.filter((e) => !e.blocked && ((e.from_id === previous && e.to_id === id) || (e.from_id === id && e.to_id === previous)));
+    const mode = joins.sort((a, b) => a.time_min - b.time_min)[0]?.mode ?? 'WALK';
+    return [{ from: byId.get(previous), to: byId.get(id), mode }];
+  });
+}
+
+// The whole route as one line, plus a dashed overlay on its train legs.
+function RouteLine({ route, byId, edges, color, weight, opacity }) {
+  const { t } = useTranslation();
+  const legs = legsOf(route, byId, edges);
+  const paths = useRoadPaths(legs);
+  if (!legs.length) return null;
+  const byRoad = paths.filter((_, i) => legs[i].mode !== 'TRAIN');
+  const byTrain = paths.filter((_, i) => legs[i].mode === 'TRAIN');
+  const tip = (
+    <Tooltip sticky>
+      {route.collector_name} · {formatMinutes(route.total_time)}
+    </Tooltip>
+  );
+  return (
+    <>
+      {byRoad.length > 0 && (
+        <Polyline positions={byRoad} pathOptions={{ color, weight, opacity, className: 'route-line' }}>
+          {tip}
+        </Polyline>
+      )}
+      {byTrain.length > 0 && (
+        <Polyline positions={byTrain} pathOptions={{ color, weight, opacity, dashArray: '10 8', className: 'route-line' }}>
+          {tip}
+        </Polyline>
+      )}
+    </>
+  );
 }
 
 function stopMarkers(route, byId, t) {
@@ -34,7 +76,7 @@ function stopMarkers(route, byId, t) {
   return [...places.values()];
 }
 
-export default function RouteMap({ locations, routes, selectedId, size = 'tall' }) {
+export default function RouteMap({ locations, routes, edges = [], selectedId, size = 'tall' }) {
   const { t } = useTranslation();
   const placed = useMemo(() => locations.filter(hasPosition), [locations]);
   const byId = useMemo(() => new Map(placed.map((l) => [l.id, l])), [placed]);
@@ -55,19 +97,17 @@ export default function RouteMap({ locations, routes, selectedId, size = 'tall' 
           </Marker>
         ))}
         {ordered.map((route) => {
-          const positions = pathOf(route, byId);
-          if (positions.length < 2) return null;
           const active = !selected || route === selected;
           return (
-            <Polyline
+            <RouteLine
               key={`${route.collector_id}-${active}-${route === selected}`}
-              positions={positions}
-              pathOptions={{ color: collectorColor(route.collector_id), weight: route === selected ? 6 : 4, opacity: active ? 0.9 : 0.25, className: 'route-line' }}
-            >
-              <Tooltip sticky>
-                {route.collector_name} · {formatMinutes(route.total_time)}
-              </Tooltip>
-            </Polyline>
+              route={route}
+              byId={byId}
+              edges={edges}
+              color={collectorColor(route.collector_id)}
+              weight={route === selected ? 6 : 4}
+              opacity={active ? 0.9 : 0.25}
+            />
           );
         })}
         {selected &&

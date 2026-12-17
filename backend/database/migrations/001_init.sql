@@ -1,5 +1,5 @@
 -- Snehbhoj schema for Supabase PostgreSQL.
--- Places are identified by id and name only. There are no coordinates anywhere.
+-- Places have a name, a type and a position picked on the map. Travel times live on edges.
 --
 -- The browser never talks to these tables: only the Express API does, over its own
 -- database connection. Row Level Security is on with no policies, so Supabase's public

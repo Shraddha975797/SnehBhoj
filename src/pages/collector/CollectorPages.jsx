@@ -244,7 +244,7 @@ function CollectorRoute() {
                 </div>
               </section>
               <div className="itinerary__map">
-                <RouteMap locations={locations} routes={[own]} selectedId={own.collector_id} />
+                <RouteMap locations={locations} edges={edges} routes={[own]} selectedId={own.collector_id} />
               </div>
             </div>
           );

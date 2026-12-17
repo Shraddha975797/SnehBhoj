@@ -420,7 +420,7 @@
     "pick": "Choose the position on the map",
     "legend": "Map legend",
     "station": "Railway station",
-    "straight": "Lines join places directly. They do not follow roads or railway tracks.",
+    "straight": "Walking and cycling legs follow roads where available. Train legs are straight lines, not the actual track.",
     "missing": "Some places on these routes have no map position, so parts of a line may be missing.",
     "start": "Start",
     "end": "End",

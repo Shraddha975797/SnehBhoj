@@ -1,8 +1,8 @@
--- Full schema for reference, or to paste into the Supabase SQL editor on a NEW project.
--- Generated from database/migrations/. Use 'npm run migrate' where possible.
+-- Full schema for Snehbhoj. Paste all of it into the Supabase SQL Editor of a NEW project and click Run.
+-- Do not also run 'npm run migrate' on the same database.
 
 -- Snehbhoj schema for Supabase PostgreSQL.
--- Places are identified by id and name only. There are no coordinates anywhere.
+-- Places have a name, a type and a position picked on the map. Travel times live on edges.
 --
 -- The browser never talks to these tables: only the Express API does, over its own
 -- database connection. Row Level Security is on with no policies, so Supabase's public

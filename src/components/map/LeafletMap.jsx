@@ -32,7 +32,7 @@ export default function LeafletMap({ fitPoints = [], size = 'regular', label, ch
       <MapContainer center={MAP_CENTER} zoom={MAP_ZOOM} zoomSnap={0.5} className="map-canvas">
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · routing by <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a>'
           maxZoom={19}
         />
         <ScaleControl imperial={false} />

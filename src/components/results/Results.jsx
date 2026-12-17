@@ -209,7 +209,7 @@ export default function Results({ result, locations, edges }) {
               })}
             </div>
             <div className="itinerary__map">
-              <RouteMap locations={locations} routes={routes} selectedId={selected?.collector_id ?? null} />
+              <RouteMap locations={locations} edges={edges} routes={routes} selectedId={selected?.collector_id ?? null} />
             </div>
           </div>
         </section>

@@ -15,14 +15,15 @@ export function createPrompt({ input = process.stdin, output = process.stdout } 
 
   return {
     ask(question, { hidden = false } = {}) {
-      output.write(question);
-      muted = hidden;
+      muted = false;
       return new Promise((resolve) => {
-        rl.question('', (answer) => {
+        // readline owns the question text, so it is redrawn with the line and never overwritten
+        rl.question(question, (answer) => {
           muted = false;
           if (hidden) output.write('\n');
           resolve(answer.trim());
         });
+        muted = hidden; // hide what is typed, not the question
       });
     },
     close: () => rl.close(),
