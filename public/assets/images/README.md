@@ -10,7 +10,7 @@ Save your photos in this folder with exactly these names. No code change is need
 | `tiffin-home-cooked-food.jpg` | About section | 1600 × 1200 |
 | `about-tiffin-collection.jpg` | About section | 1500 × 1000 |
 | `auth-tiffin-carriers.jpg` | Beside the login and registration forms | 1200 × 1500 (portrait) |
-| `footer-mumbai-suburban-train.jpg` | Above the footer | 2400 × 500 (wide strip) |
+| `footer-mumbai-suburban-train.jpg` | Above the footer | 900 × 300 (wide strip) |
 
 - To change a crop, shape or description, edit `src/config/images.js`.
 - Compress large photos (aim for under 400 KB each) so the site loads quickly.
