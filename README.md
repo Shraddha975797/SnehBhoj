@@ -65,8 +65,9 @@ Copy files into `public/assets/images/` using the names in
 
 Leaflet, React Leaflet and OpenStreetMap tiles with attribution (meant for light use). Users pick places on the map.
 Route lines follow the backend's stop order. Walking and cycling legs are drawn along roads using the free OSRM
-servers run by FOSSGIS (light use only; the leg's coordinates are sent there). Train legs, and any leg the server cannot
-answer, are straight lines. This is display only: travel times come from the connections the admin enters, not from
+servers run by FOSSGIS (light use only; the leg's coordinates are sent there). Train legs are traced in the browser over
+railway tracks saved in public/data/mumbai-rail.json (OpenStreetMap, ODbL; covers roughly Churchgate to Borivali). Any leg
+that cannot be traced is a straight line. This is display only: travel times come from the connections the admin enters, not from
 distance on the map.
 
 ## Structure

@@ -137,7 +137,7 @@
 }
 .hero__photo .photo__frame {
   aspect-ratio: auto !important;
-  height: clamp(340px, 66vh, 620px);
+  height: clamp(220px, 32vw, 460px);
 }
 .hero__photo .photo__placeholder {
   justify-content: flex-start;
@@ -145,12 +145,11 @@
 }
 .hero__wrap {
   position: relative;
-  margin-top: -190px;
+  margin-top: 0;
 }
 .hero__text {
   max-width: 700px;
-  margin-left: -32px;
-  padding: 34px 40px 36px 32px;
+  padding: 34px 0 36px;
   background: var(--paper);
 }
 .hero__text h1 {
@@ -439,9 +438,6 @@
   }
   .wordmark__sub {
     font-size: 0.66rem;
-  }
-  .hero__photo .photo__frame {
-    height: 300px;
   }
   .hero__photo .photo__placeholder {
     justify-content: center;

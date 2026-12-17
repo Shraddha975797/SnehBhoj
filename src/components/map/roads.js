@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { buildGraph, railPath } from './rail';
 
 // Road shapes for drawing only: travel times and stop order still come from the backend.
 // Uses the free OSRM servers run by FOSSGIS (at most about one request a second).
-// Train legs, and any leg the server cannot answer, are drawn as straight lines.
+// Train legs are traced over railway tracks saved in public/data/mumbai-rail.json (from OpenStreetMap).
+// Any leg that cannot be traced is drawn as a straight line.
 const SERVERS = {
   WALK: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
   CYCLE: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
@@ -19,8 +21,33 @@ const straight = ({ from, to }) => [
 ];
 const keyOf = ({ from, to, mode }) => `${mode}:${from.lng},${from.lat};${to.lng},${to.lat}`;
 
+let railGraph = null;
+function loadRail() {
+  railGraph ??= fetch('/data/mumbai-rail.json')
+    .then((response) => response.json())
+    .then(buildGraph)
+    .catch((error) => {
+      railGraph = null;
+      throw error;
+    });
+  return railGraph;
+}
+
 function fetchLeg(leg) {
   const key = keyOf(leg);
+  if (leg.mode === 'TRAIN') {
+    if (!pending.has(key)) {
+      const run = loadRail()
+        .then((graph) => {
+          cache.set(key, railPath(graph, leg.from, leg.to) ?? straight(leg));
+        })
+        .catch(() => {
+          pending.delete(key);
+        });
+      pending.set(key, run);
+    }
+    return pending.get(key);
+  }
   if (!pending.has(key)) {
     const run = queue.then(async () => {
       const url = `${SERVERS[leg.mode]}${leg.from.lng},${leg.from.lat};${leg.to.lng},${leg.to.lat}?overview=full&geometries=geojson`;
@@ -49,7 +76,7 @@ export function useRoadPaths(legs) {
   useEffect(() => {
     let alive = true;
     legs
-      .filter((leg) => SERVERS[leg.mode] && !cache.has(keyOf(leg)))
+      .filter((leg) => (SERVERS[leg.mode] || leg.mode === 'TRAIN') && !cache.has(keyOf(leg)))
       .forEach((leg) => fetchLeg(leg).then(() => alive && setLoaded((n) => n + 1)));
     return () => {
       alive = false;

@@ -31,6 +31,13 @@ export default function SiteImage({ slot, ratio, position, className = '', eager
           />
         )}
       </div>
+      {loaded && image.credit && (
+        <figcaption>
+          <a href={image.credit.href} target="_blank" rel="noreferrer">
+            {image.credit.text}
+          </a>
+        </figcaption>
+      )}
     </figure>
   );
 }
